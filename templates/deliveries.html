@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block body %}
+<h1>Deliveries</h1>
+<div class="wrap"><table>
+  <tr><th>Receipt</th><th>Vehicle</th><th>Location</th><th>Phone</th><th>Driver</th><th>Delivered date</th><th>Status</th></tr>
+  {% for r in rows %}
+  <tr>
+    <td>{{ r.receipt_no }}</td>
+    <td>{{ r.vehicle_type }}</td>
+    <td>{{ r.delivery_location }}</td>
+    <td>{{ r.contact_phone }}</td>
+    <td>{{ r.driver or '-' }}</td>
+    <td>{{ r.delivery_date or '-' }}</td>
+    <td>
+      <form class="row" method="post" action="{{ url_for('delivery_status', did=r.delivery_id) }}">
+        <select name="status" aria-label="Status">
+          {% for s in ['pending','out_for_delivery','delivered'] %}
+            <option{% if s == r.status %} selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+        <button>Update</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="7">No deliveries assigned.</td></tr>
+  {% endfor %}
+</table></div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block body %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h1>Sign in to JaHIS</h1>
+    <p class="auth-sub">Jabonillo Hardware Information System</p>
+    <form method="post" class="auth-form">
+      <div>
+        <label for="u">Username</label>
+        <input id="u" name="username" required autofocus>
+      </div>
+      <div>
+        <label for="p">Password</label>
+        <input id="p" name="password" type="password" required>
+      </div>
+      <button>Log in</button>
+    </form>
+    <p class="auth-hint">
+      <b>Demo users:</b> owner, admin, cashier, driver<br>
+      <b>Demo password:</b> jahis123
+    </p>
+  </div>
+</div>
+{% endblock %}

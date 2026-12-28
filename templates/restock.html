@@ -1,0 +1,61 @@
+{% extends "base.html" %}{% block body %}
+<h1>Restock orders (BR6–BR9)</h1>
+
+<h2>Create restock order</h2>
+<form method="post">
+  <div class="row" style="margin-bottom:.75rem">
+    <div>
+      <label for="supplier_id">Supplier (BR7)</label>
+      <select id="supplier_id" name="supplier_id" required>
+        {% for s in suppliers %}<option value="{{ s.supplier_id }}">{{ s.supplier_name }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+  <div class="wrap"><table>
+    <tr><th>Product</th><th>Brand</th><th>Unit</th><th class="n">Stock</th><th class="n">Reorder</th><th class="n">Order qty</th></tr>
+    {% for p in products %}
+    <tr{% if p.stock_qty <= p.reorder_level %} class="low"{% endif %}>
+      <td>{{ p.product_name }}</td>
+      <td>{{ p.brand or '-' }}</td>
+      <td>{{ p.unit }}</td>
+      <td class="n">{{ p.stock_qty }}</td>
+      <td class="n">{{ p.reorder_level }}</td>
+      <td class="n"><input class="q" type="number" min="0" name="qty_{{ p.product_id }}" aria-label="Order quantity for {{ p.product_name }}"></td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  <p><button>Create restock order</button></p>
+</form>
+
+<h2>Existing orders</h2>
+{% for o in orders %}
+<div class="box">
+  <p style="margin:0 0 .5rem"><b>Order #{{ o.restock_id }}</b> — {{ o.supplier_name }} | Date: {{ o.order_date }} | Ordered by: {{ o.ordered_by_name }} | Status: <b>{{ o.status }}</b></p>
+  <form method="post" action="{{ url_for('receive_restock', rid=o.restock_id) }}">
+    <div class="wrap"><table>
+      <tr><th>Product</th><th>Brand</th><th>Unit</th><th class="n">Ordered</th><th class="n">Received</th></tr>
+      {% for item in items_by_order.get(o.restock_id, []) %}
+      <tr>
+        <td>{{ item.product_name }}</td>
+        <td>{{ item.brand or '-' }}</td>
+        <td>{{ item.unit }}</td>
+        <td class="n">{{ item.quantity_ordered }}</td>
+        <td class="n">
+          {% if o.status != 'received' %}
+            <input class="q" type="number" min="0" name="recv_{{ item.product_id }}" value="{{ item.quantity_ordered }}" aria-label="Received quantity">
+          {% else %}
+            {{ item.quantity_received }}
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </table></div>
+    {% if o.status != 'received' %}
+      <p style="margin:.6rem 0 0"><button>Mark received &amp; add to stock (BR8)</button></p>
+    {% endif %}
+  </form>
+</div>
+{% else %}
+<p>No restock orders yet.</p>
+{% endfor %}
+{% endblock %}

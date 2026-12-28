@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JaHIS: database connection test</title>
+  <style>
+    :root { --ink: #1f2a30; --quiet: #5b6a72; --line: #d5dbde; --warn-bg: #fdecea; --accent: #1d5b79; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 2rem 1.25rem; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: #fff; }
+    main { max-width: 60rem; margin: 0 auto; }
+    h1 { margin: 0 0 .25rem; font-size: 1.5rem; }
+    p.sub { margin: 0 0 1.5rem; color: var(--quiet); }
+    h2 { margin: 1.5rem 0 .5rem; font-size: 1rem; }
+    pre { margin: 0; padding: .9rem 1rem; overflow-x: auto; background: #f3f6f7; border-left: 3px solid var(--accent); font-size: .85rem; line-height: 1.5; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+    th, td { padding: .5rem .75rem; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    th { font-weight: 600; }
+    td.num, th.num { text-align: right; }
+    tr.low { background: var(--warn-bg); }
+    p.note { margin-top: .75rem; color: var(--quiet); font-size: .85rem; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>JaHIS</h1>
+    <p class="sub">Jabonillo Hardware Information System. The app is connected to the database.</p>
+
+    <h2>Test query</h2>
+    <pre>{{ query }}</pre>
+
+    <h2>Result ({{ rows|length }} rows)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Product</th><th>Brand</th><th>Category</th><th>Unit</th>
+            <th class="num">Price (PHP)</th><th class="num">Stock</th><th class="num">Reorder level</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+          <tr{% if r["stock_qty"] <= r["reorder_level"] %} class="low"{% endif %}>
+            <td>{{ r["product_name"] }}</td>
+            <td>{{ r["brand"] or "-" }}</td>
+            <td>{{ r["category_name"] }}</td>
+            <td>{{ r["unit"] }}</td>
+            <td class="num">{{ r["unit_price"]|peso }}</td>
+            <td class="num">{{ r["stock_qty"] }}</td>
+            <td class="num">{{ r["reorder_level"] }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Highlighted rows are at or below their reorder level (BR4). The data is sample data only.</p>
+  </main>
+</body>
+</html>

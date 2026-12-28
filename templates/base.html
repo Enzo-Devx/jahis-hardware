@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JaHIS — Jabonillo Hardware Information System</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --quiet: #64748b;
+      --line: #e2e8f0;
+      --line-strong: #cbd5e1;
+      --accent: #0f4c5c;
+      --accent-hover: #0b3945;
+      --accent-soft: #ecfeff;
+      --danger: #b91c1c;
+      --danger-hover: #991b1b;
+      --warn-bg: #fef2f2;
+      --warn-ink: #991b1b;
+      --radius: 10px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, .05);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, .06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sticky minimalist navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, .92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-inner {
+      max-width: 72rem;
+      margin: 0 auto;
+      padding: .7rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .35rem .5rem;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -.02em;
+      color: var(--ink);
+      margin-right: .75rem;
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+    }
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .2rem;
+    }
+    header nav a {
+      color: var(--quiet);
+      text-decoration: none;
+      font-size: .875rem;
+      font-weight: 500;
+      padding: .4rem .7rem;
+      border-radius: 7px;
+      transition: background .15s ease, color .15s ease;
+    }
+    header nav a:hover {
+      background: #f1f5f9;
+      color: var(--ink);
+    }
+    header nav a.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .who {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: .65rem;
+      font-size: .85rem;
+      color: var(--quiet);
+    }
+    .role-pill {
+      display: inline-block;
+      padding: .15rem .55rem;
+      border-radius: 999px;
+      font-size: .72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      background: #f1f5f9;
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+    .logout-link {
+      color: var(--quiet);
+      text-decoration: none;
+      font-weight: 500;
+      padding: .3rem .55rem;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      transition: border-color .15s ease, color .15s ease;
+    }
+    .logout-link:hover {
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    /* Main container & typography */
+    main {
+      max-width: 72rem;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 3.5rem;
+    }
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -.025em;
+      margin: 0 0 1.25rem;
+      color: var(--ink);
+    }
+    h2 {
+      font-size: .95rem;
+      font-weight: 600;
+      letter-spacing: -.01em;
+      margin: 2rem 0 .75rem;
+      color: var(--ink);
+    }
+
+    /* Flash banners */
+    .flash {
+      margin: 0 0 1.25rem;
+      padding: .75rem 1rem;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      font-size: .9rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Dashboard stat cards */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+      gap: 1rem;
+      margin-bottom: .5rem;
+    }
+    .cards > div {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.35rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .cards b {
+      display: block;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      margin-bottom: .15rem;
+    }
+    .cards span {
+      font-size: .82rem;
+      font-weight: 500;
+      color: var(--quiet);
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    /* Tables inside clean white cards */
+    .wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .9rem;
+    }
+    th {
+      background: #f8fafc;
+      color: var(--quiet);
+      font-size: .75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      padding: .7rem .95rem;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    td {
+      padding: .7rem .95rem;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr:hover, tr:not(:first-child):hover { background: #f8fafc; }
+    td.n, th.n {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    tr.low { background: var(--warn-bg); }
+    tr.low:hover { background: #fee2e2; }
+    tr.low td:first-child { font-weight: 600; color: var(--warn-ink); }
+    tr.muted { color: var(--quiet); opacity: .72; }
+
+    /* Forms, inputs, buttons */
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .75rem;
+      align-items: flex-end;
+    }
+    main > form.row {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+    td form.row {
+      flex-wrap: nowrap;
+      gap: .4rem;
+      align-items: center;
+    }
+    label {
+      display: block;
+      font-size: .78rem;
+      font-weight: 600;
+      color: var(--quiet);
+      margin-bottom: .3rem;
+    }
+    input, select {
+      font: inherit;
+      font-size: .88rem;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 7px;
+      padding: .45rem .65rem;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(15, 76, 92, .12);
+    }
+    input.q { width: 5.5rem; }
+    td input, td select { padding: .32rem .5rem; font-size: .84rem; }
+
+    button {
+      font: inherit;
+      font-size: .875rem;
+      font-weight: 600;
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 7px;
+      padding: .5rem .95rem;
+      cursor: pointer;
+      transition: background .15s ease, transform .08s ease;
+    }
+    button:hover { background: var(--accent-hover); }
+    button:active { transform: translateY(1px); }
+    td button { padding: .35rem .7rem; font-size: .82rem; }
+    button.danger { background: var(--danger); }
+    button.danger:hover { background: var(--danger-hover); }
+
+    /* Grouped content cards (e.g. Restock orders) */
+    .box {
+      margin-top: 1rem;
+      padding: 1.15rem 1.25rem;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+    }
+    .box .wrap { box-shadow: none; }
+
+    /* Minimalist centered login layout */
+    .auth-wrap {
+      min-height: calc(100vh - 6rem);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 24rem;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 2rem;
+      box-shadow: var(--shadow-md);
+    }
+    .auth-card h1 { margin-bottom: .3rem; font-size: 1.35rem; }
+    .auth-sub { margin: 0 0 1.4rem; font-size: .88rem; color: var(--quiet); }
+    .auth-form { display: flex; flex-direction: column; gap: .95rem; }
+    .auth-form input { width: 100%; padding: .55rem .75rem; }
+    .auth-form button { width: 100%; padding: .6rem 1rem; margin-top: .25rem; }
+    .auth-hint {
+      margin: 1.25rem 0 0;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      font-size: .8rem;
+      color: var(--quiet);
+      line-height: 1.5;
+    }
+
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+{% if session.user %}
+<header>
+  <div class="nav-inner">
+    <span class="brand"><span class="brand-dot"></span>JaHIS</span>
+    <nav>
+      {% if session.user.role in ('owner','admin','cashier') %}
+        <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' else '' }}">Dashboard</a>
+        <a href="{{ url_for('new_sale') }}" class="{{ 'active' if request.endpoint == 'new_sale' else '' }}">New sale</a>
+        <a href="{{ url_for('sales_list') }}" class="{{ 'active' if request.endpoint == 'sales_list' else '' }}">Sales</a>
+        <a href="{{ url_for('products') }}" class="{{ 'active' if request.endpoint == 'products' else '' }}">Products</a>
+        <a href="{{ url_for('balances') }}" class="{{ 'active' if request.endpoint == 'balances' else '' }}">Balances</a>
+      {% endif %}
+      {% if session.user.role in ('owner','admin','driver') %}
+        <a href="{{ url_for('deliveries') }}" class="{{ 'active' if request.endpoint == 'deliveries' else '' }}">Deliveries</a>
+      {% endif %}
+      {% if session.user.role in ('owner','admin') %}
+        <a href="{{ url_for('restock') }}" class="{{ 'active' if request.endpoint == 'restock' else '' }}">Restock</a>
+      {% endif %}
+      {% if session.user.role == 'owner' %}
+        <a href="{{ url_for('exchanges') }}" class="{{ 'active' if request.endpoint == 'exchanges' else '' }}">Exchanges</a>
+      {% endif %}
+    </nav>
+    <span class="who">
+      <span>{{ session.user.name }}</span>
+      <span class="role-pill">{{ session.user.role }}</span>
+      <a class="logout-link" href="{{ url_for('logout') }}">Log out</a>
+    </span>
+  </div>
+</header>
+{% endif %}
+<main>
+  {% for m in get_flashed_messages() %}<p class="flash">{{ m }}</p>{% endfor %}
+  {% block body %}{% endblock %}
+</main>
+</body>
+</html>

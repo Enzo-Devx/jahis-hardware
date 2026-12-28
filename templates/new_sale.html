@@ -1,0 +1,84 @@
+{% extends "base.html" %}{% block body %}
+<h1>New sale</h1>
+<form method="post">
+<div class="wrap"><table>
+  <tr><th>Product</th><th>Brand</th><th>Unit</th><th class="n">Price (PHP)</th><th class="n">In stock</th><th class="n">Quantity</th></tr>
+  {% for p in products %}
+  <tr>
+    <td>{{ p.product_name }}</td>
+    <td>{{ p.brand or '-' }}</td>
+    <td>{{ p.unit }}</td>
+    <td class="n">{{ p.unit_price|peso }}</td>
+    <td class="n">{{ p.stock_qty }}</td>
+    <td class="n"><input class="q" type="number" min="0" max="{{ p.stock_qty }}" name="qty_{{ p.product_id }}" aria-label="Quantity of {{ p.product_name }}"></td>
+  </tr>
+  {% endfor %}
+</table></div>
+
+<h2>Customer, type, and payment</h2>
+<div class="row">
+  <div>
+    <label for="sale_type">Sale type (BR13)</label>
+    <select id="sale_type" name="sale_type">
+      <option value="walk-in">Walk-in</option>
+      <option value="delivery">Delivery</option>
+    </select>
+  </div>
+  <div>
+    <label for="c">Customer (optional)</label>
+    <select id="c" name="customer_id">
+      <option value="">Walk-in, no customer</option>
+      {% for c in customers %}<option value="{{ c.customer_id }}">{{ c.customer_name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="paid">Amount paid via GCash (PHP, blank = full)</label>
+    <input id="paid" name="paid">
+  </div>
+</div>
+
+<div id="delivery-box" class="box" style="display:none">
+  <h2 style="margin-top:0">Delivery details (BR22, BR23)</h2>
+  <div class="row">
+    <div>
+      <label for="vehicle_type">Vehicle</label>
+      <select id="vehicle_type" name="vehicle_type">
+        <option value="sidecar">Sidecar (small orders)</option>
+        <option value="truck">Truck (large orders)</option>
+      </select>
+    </div>
+    <div>
+      <label for="delivery_location">Delivery location</label>
+      <input id="delivery_location" name="delivery_location" placeholder="Brgy. Balulang, CDO">
+    </div>
+    <div>
+      <label for="contact_phone">Contact phone</label>
+      <input id="contact_phone" name="contact_phone" placeholder="09xx-xxx-xxxx">
+    </div>
+    <div>
+      <label for="driver_id">Driver (optional)</label>
+      <select id="driver_id" name="driver_id">
+        <option value="">Unassigned</option>
+        {% for d in drivers %}<option value="{{ d.user_id }}">{{ d.full_name }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+</div>
+
+<p><button>Save sale</button></p>
+</form>
+
+<script>
+  const typeSel = document.getElementById("sale_type");
+  const box = document.getElementById("delivery-box");
+  const reqFields = [document.getElementById("delivery_location"), document.getElementById("contact_phone")];
+  function syncDelivery() {
+    const isDel = typeSel.value === "delivery";
+    box.style.display = isDel ? "block" : "none";
+    reqFields.forEach(el => el.required = isDel);
+  }
+  typeSel.addEventListener("change", syncDelivery);
+  syncDelivery();
+</script>
+{% endblock %}
+

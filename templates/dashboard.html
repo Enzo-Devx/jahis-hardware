@@ -1,0 +1,47 @@
+{% extends "base.html" %}{% block body %}
+<h1>Dashboard</h1>
+
+<div class="cards">
+  <div>
+    <span>Sales today</span>
+    <b>{{ today.n }}</b>
+  </div>
+  <div>
+    <span>Total sold today</span>
+    <b>PHP {{ today.t|peso }}</b>
+  </div>
+</div>
+
+<h2>Low stock alerts (BR4)</h2>
+<div class="wrap">
+  <table>
+    <tr><th>Product</th><th>Brand</th><th class="n">Stock</th><th class="n">Reorder level</th></tr>
+    {% for r in low %}
+    <tr class="low">
+      <td>{{ r.product_name }}</td>
+      <td>{{ r.brand or '-' }}</td>
+      <td class="n">{{ r.stock_qty }}</td>
+      <td class="n">{{ r.reorder_level }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4" style="color:var(--quiet)">All products are above reorder level.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+
+<h2>Unpaid balances (BR21)</h2>
+<div class="wrap">
+  <table>
+    <tr><th>Receipt</th><th>Customer</th><th class="n">Balance (PHP)</th></tr>
+    {% for r in owing %}
+    <tr>
+      <td>{{ r.receipt_no }}</td>
+      <td>{{ r.customer_name or '-' }}</td>
+      <td class="n">{{ r.balance|peso }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="3" style="color:var(--quiet)">No unpaid balances.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

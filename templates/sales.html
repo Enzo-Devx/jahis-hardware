@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% block body %}
+<h1>Sales history</h1>
+<div class="wrap"><table>
+  <tr>
+    <th>Receipt</th><th>Date</th><th>Type</th><th>Customer</th><th>Served by</th>
+    <th class="n">Total (PHP)</th><th class="n">Paid (PHP)</th><th>Status</th>
+    {% if session.user.role == 'owner' %}<th>Action</th>{% endif %}
+  </tr>
+  {% for r in rows %}
+  <tr{% if r.status == 'cancelled' %} class="muted"{% endif %}>
+    <td>{{ r.receipt_no }}</td>
+    <td>{{ r.sale_date }}</td>
+    <td>{{ r.sale_type }}</td>
+    <td>{{ r.customer_name or 'Walk-in' }}</td>
+    <td>{{ r.served_by_name }}</td>
+    <td class="n">{{ r.total_amount|peso }}</td>
+    <td class="n">{{ r.paid|peso }}</td>
+    <td>{{ r.status }}</td>
+    {% if session.user.role == 'owner' %}
+    <td>
+      {% if r.status == 'active' %}
+      <form method="post" action="{{ url_for('cancel_sale', sid=r.sale_id) }}">
+        <button class="danger" onclick="return confirm('Cancel {{ r.receipt_no }} and restore stock?')">Cancel</button>
+      </form>
+      {% else %}-{% endif %}
+    </td>
+    {% endif %}
+  </tr>
+  {% else %}
+  <tr><td colspan="9">No sales recorded yet.</td></tr>
+  {% endfor %}
+</table></div>
+{% endblock %}

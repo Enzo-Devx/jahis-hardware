@@ -1,0 +1,53 @@
+{% extends "base.html" %}{% block body %}
+<h1>Item exchanges (BR15, BR16, BR25)</h1>
+
+<h2>Record an exchange (Owner only)</h2>
+<form method="post" class="row">
+  <div>
+    <label for="sale_id">Active sale receipt</label>
+    <select id="sale_id" name="sale_id" required>
+      {% for s in sales %}<option value="{{ s.sale_id }}">{{ s.receipt_no }} ({{ s.sale_date }})</option>{% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="returned_product_id">Returned product</label>
+    <select id="returned_product_id" name="returned_product_id" required>
+      {% for p in products %}<option value="{{ p.product_id }}">{{ p.product_name }}{% if p.brand %} ({{ p.brand }}){% endif %}</option>{% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="new_product_id">Replacement product</label>
+    <select id="new_product_id" name="new_product_id" required>
+      {% for p in products %}<option value="{{ p.product_id }}">{{ p.product_name }}{% if p.brand %} ({{ p.brand }}){% endif %} — PHP {{ p.unit_price|peso }} ({{ p.stock_qty }} left)</option>{% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="quantity">Quantity</label>
+    <input class="q" id="quantity" name="quantity" type="number" min="1" value="1" required>
+  </div>
+  <div>
+    <label for="reason">Reason</label>
+    <input id="reason" name="reason" placeholder="Wrong brand / color">
+  </div>
+  <button>Approve exchange</button>
+</form>
+
+<h2>Exchange history</h2>
+<div class="wrap"><table>
+  <tr><th>Date</th><th>Receipt</th><th>Returned</th><th>Replacement</th><th class="n">Qty</th><th class="n">Price diff (PHP)</th><th>Approved by</th><th>Reason</th></tr>
+  {% for r in rows %}
+  <tr>
+    <td>{{ r.exchange_date }}</td>
+    <td>{{ r.receipt_no }}</td>
+    <td>{{ r.returned_name }}{% if r.returned_brand %} ({{ r.returned_brand }}){% endif %}</td>
+    <td>{{ r.new_name }}{% if r.new_brand %} ({{ r.new_brand }}){% endif %}</td>
+    <td class="n">{{ r.quantity }}</td>
+    <td class="n">{{ r.price_difference|peso }}</td>
+    <td>{{ r.approver }}</td>
+    <td>{{ r.reason or '-' }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="8">No exchanges recorded yet.</td></tr>
+  {% endfor %}
+</table></div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block body %}
+<h1>Unpaid balances</h1>
+<div class="wrap"><table><tr><th>Receipt</th><th>Date</th><th>Customer</th><th class="n">Total</th><th class="n">Paid</th><th class="n">Balance</th><th>Record payment (PHP)</th></tr>
+{% for r in rows %}<tr><td>{{ r.receipt_no }}</td><td>{{ r.sale_date }}</td><td>{{ r.customer_name or '-' }}</td><td class="n">{{ r.total_amount|peso }}</td><td class="n">{{ r.paid|peso }}</td><td class="n">{{ r.balance|peso }}</td>
+<td><form class="row" method="post" action="{{ url_for('pay', sid=r.sale_id) }}"><input class="q" name="amount" aria-label="Payment amount" required><button>Pay</button></form></td></tr>
+{% else %}<tr><td colspan="7">No unpaid balances.</td></tr>{% endfor %}</table></div>
+{% endblock %}

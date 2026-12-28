@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block body %}
+<h1>Products</h1>
+<div class="wrap"><table><tr><th>Product</th><th>Brand</th><th>Category</th><th>Unit</th><th class="n">Price (PHP)</th><th class="n">Stock</th><th class="n">Reorder</th>{% if session.user.role == 'owner' %}<th>Change price</th>{% endif %}</tr>
+{% for r in rows %}<tr{% if r.stock_qty <= r.reorder_level %} class="low"{% endif %}><td>{{ r.product_name }}</td><td>{{ r.brand or '-' }}</td><td>{{ r.category_name }}</td><td>{{ r.unit }}</td>
+<td class="n">{{ r.unit_price|peso }}</td><td class="n">{{ r.stock_qty }}</td><td class="n">{{ r.reorder_level }}</td>
+{% if session.user.role == 'owner' %}<td><form class="row" method="post" action="{{ url_for('change_price', pid=r.product_id) }}"><input class="q" name="price" aria-label="New price" required><button>Save</button></form></td>{% endif %}</tr>{% endfor %}</table></div>
+{% if session.user.role in ('owner','admin') %}
+<h2>Add a product</h2>
+<form method="post" class="row">
+  <div><label>Name</label><input name="name" required></div><div><label>Brand</label><input name="brand"></div>
+  <div><label>Category</label><select name="category_id">{% for c in cats %}<option value="{{ c.category_id }}">{{ c.category_name }}</option>{% endfor %}</select></div>
+  <div><label>Unit</label><input class="q" name="unit" required></div><div><label>Price (PHP)</label><input class="q" name="price" required></div>
+  <div><label>Stock</label><input class="q" name="stock" type="number" min="0" value="0"></div><div><label>Reorder level</label><input class="q" name="reorder" type="number" min="0" value="0"></div>
+  <button>Add</button>
+</form>
+{% endif %}
+{% endblock %}
